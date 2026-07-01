@@ -1,0 +1,21 @@
+# Render Blueprint — one-click deploy.
+# Docs: https://render.com/docs/blueprint-spec
+# After pushing to GitHub, go to render.com -> New -> Blueprint -> pick this repo.
+
+services:
+  - type: web
+    name: g-filid-pro
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app.main:app --workers 2 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT --timeout 120
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ALCHEMY_KEY
+        sync: false    # set this in the Render dashboard (keep it secret)
+      - key: ENVIRONMENT
+        value: prod
